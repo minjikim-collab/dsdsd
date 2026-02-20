@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>즉흥 삼각형 애니메이션</title>
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  background:#111;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+#canvasContainer {
+  position:relative;
+  width:90vw;
+  height:90vh;
+  background:#222;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.triangle {
+  position:absolute;
+  width:0;
+  height:0;
+  pointer-events:none;
+  /* CSS 삼각형 기본 구조 */
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 20px solid #ff4d6d;
+  opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+<div id="canvasContainer"></div>
+
+<script>
+// ===========================
+// 1️⃣ 설정
+// ===========================
+const container = document.getElementById("canvasContainer");
+const NUM_TRIANGLES = 30;
+const triangles = [];
+const colors = ["#ff4d6d","#ff7f50","#ffd700","#7fffd4","#00bfff"];
+
+// ===========================
+// 2️⃣ 삼각형 생성
+// ===========================
+for(let i=0;i<NUM_TRIANGLES;i++){
+  const t = document.createElement("div");
+  t.className = "triangle";
+
+  // 크기 다양하게
+  const size = Math.random()*20 + 10; // 10px ~ 30px
+  t.style.borderLeft = size/2 + "px solid transparent";
+  t.style.borderRight = size/2 + "px solid transparent";
+  t.style.borderBottom = size + "px solid " + colors[Math.floor(Math.random()*colors.length)];
+
+  // 초기 위치 랜덤
+  t.style.left = Math.random()*(container.clientWidth - size) + "px";
+  t.style.top  = Math.random()*(container.clientHeight - size) + "px";
+
+  container.appendChild(t);
+  triangles.push({el:t, size, vx:Math.random()*2-1, vy:Math.random()*2-1}); // 속도 랜덤
+}
+
+// ===========================
+// 3️⃣ 애니메이션
+// ===========================
+function animate(){
+  for(const tri of triangles){
+    // 위치 업데이트
+    let x = parseFloat(tri.el.style.left);
+    let y = parseFloat(tri.el.style.top);
+
+    x += tri.vx;
+    y += tri.vy;
+
+    // 벽에 부딪히면 반사
+    if(x < 0 || x > container.clientWidth - tri.size){
+      tri.vx *= -1;
+    }
+    if(y < 0 || y > container.clientHeight - tri.size){
+      tri.vy *= -1;
+    }
+
+    // 랜덤 속도 변화
+    if(Math.random() < 0.02){
+      tri.vx = Math.random()*2-1;
+      tri.vy = Math.random()*2-1;
+    }
+
+    tri.el.style.left = x + "px";
+    tri.el.style.top  = y + "px";
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
